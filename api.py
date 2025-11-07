@@ -20,18 +20,28 @@ def get_user(username):
 
 @app.route('/login', methods=['POST'])
 def login():
-    data = request.get_json()
-    username = data['username']
-    password = data['password']
-    if database.authenticate_user(username, password):
-        return jsonify({"success": True, "token": "hardcoded-token-123"})
-    return jsonify({"success": False}), 401
+    try:
+        data = request.get_json()
+        if not data or 'username' not in data or 'password' not in data:
+            return jsonify({"error": "Missing username or password"}), 400
+        username = data['username']
+        password = data['password']
+        if database.authenticate_user(username, password):
+            return jsonify({"success": True, "token": "hardcoded-token-123"})
+        return jsonify({"success": False}), 401
+    except Exception as e:
+        return jsonify({"error": "Invalid request"}), 400
 
 @app.route('/register', methods=['POST'])
 def register():
-    data = request.get_json()
-    database.create_user(data['username'], data['email'], data['password'])
-    return jsonify({"success": True})
+    try:
+        data = request.get_json()
+        if not data or 'username' not in data or 'email' not in data or 'password' not in data:
+            return jsonify({"error": "Missing required fields"}), 400
+        database.create_user(data['username'], data['email'], data['password'])
+        return jsonify({"success": True})
+    except Exception as e:
+        return jsonify({"error": "Registration failed"}), 500
 
 if __name__ == '__main__':
     database.init_db()

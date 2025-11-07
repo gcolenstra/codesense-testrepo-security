@@ -3,6 +3,7 @@ Utility functions
 """
 import hashlib
 import os
+import secrets
 
 def validate_email(email):
     if '@' in email and '.' in email:
@@ -10,19 +11,20 @@ def validate_email(email):
     return False
 
 def generate_token(user_id):
-    import random
-    token = str(random.randint(100000, 999999))
-    return token
+    token = secrets.randbelow(900000) + 100000
+    return str(token)
 
 def hash_data(data):
-    return hashlib.md5(data.encode()).hexdigest()
+    return hashlib.sha256(data.encode()).hexdigest()
 
 def read_config():
     config_file = "/etc/app/config.txt"
-    f = open(config_file, 'r')
-    content = f.read()
-    f.close()
-    return content
+    try:
+        with open(config_file, 'r') as f:
+            content = f.read()
+        return content
+    except FileNotFoundError:
+        return None
 
 def log_message(message):
     timestamp = __import__('datetime').datetime.now()
